@@ -46,7 +46,7 @@ Dua file (`data.py`, `percobaan.py`) ditambahkan dari rancangan supaya logika no
 
 ---
 
-### Tugas 1: Pengolahan citra
+### Task 1: Pengolahan citra
 
 **Files:** Create `requirements.txt`, `.gitignore`, `src/__init__.py`, `src/pcd.py`; Test `tests/test_pcd.py`
 
@@ -110,7 +110,7 @@ Tambah `test_muat_param`: file tidak ada menghasilkan `PARAM_BAWAAN`; file JSON 
 `requirements.txt`: `ultralytics>=8.4,<9`, `gradio>=6,<7`, `scikit-image`, `pandas`, `matplotlib`, `pytest`, `nbformat`, `nbclient`, `ipykernel`. OpenCV ikut dari ultralytics.
 `.gitignore`: `__pycache__/`, `.venv/`, `runs/`, `data/`, `*.pt`, `!models/best.pt`.
 
-### Tugas 2: Dataset
+### Task 2: Dataset
 
 **Files:** Create `src/data.py`, `tests/buat_data.py`; Test `tests/test_data.py`
 
@@ -132,7 +132,7 @@ Tambah `test_muat_param`: file tidak ada menghasilkan `PARAM_BAWAAN`; file JSON 
 - [ ] **Langkah 4:** Uji harus lulus.
 - [ ] **Langkah 5:** Commit `feat: tambah penyiapan dataset InaTRC`.
 
-### Tugas 3: Deteksi dan penghitungan
+### Task 3: Deteksi dan penghitungan
 
 **Files:** Create `src/deteksi.py`; Test `tests/test_deteksi.py`
 
@@ -154,7 +154,7 @@ Tambah `test_muat_param`: file tidak ada menghasilkan `PARAM_BAWAAN`; file JSON 
 - [ ] **Langkah 4:** Uji harus lulus.
 - [ ] **Langkah 5:** Commit `feat: tambah deteksi dan penghitungan golongan`.
 
-### Tugas 4: Pelatihan dan percobaan
+### Task 4: Pelatihan dan percobaan
 
 **Files:** Create `src/percobaan.py`; Test `tests/test_percobaan.py`
 
@@ -177,7 +177,7 @@ Tambah `test_muat_param`: file tidak ada menghasilkan `PARAM_BAWAAN`; file JSON 
 - [ ] **Langkah 4:** Uji harus lulus.
 - [ ] **Langkah 5:** Commit `feat: tambah pelatihan dan percobaan perbaikan citra`.
 
-### Tugas 5: Web
+### Task 5: Web
 
 **Files:** Create `app.py`; Test `tests/test_app.py`
 
@@ -198,7 +198,7 @@ Ringkasan: `Gol I: 4 | Gol II: 1 | Gol III: 1 | Gol IV: 0 | Gol V: 0 | Total: 6`
 - [ ] **Langkah 5:** Jalankan `python app.py` dengan model tiruan, unggah foto lewat browser, dan periksa tangkapan layar lebar desktop dan HP.
 - [ ] **Langkah 6:** Commit `feat: tambah web deteksi golongan tol`.
 
-### Tugas 6: Notebook dan README
+### Task 6: Notebook dan README
 
 **Files:** Create `notebooks/uas_pcd.ipynb`; Modify `README.md`; Test `tests/test_notebook.py`
 
