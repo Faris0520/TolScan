@@ -81,10 +81,12 @@ def evaluasi(model, data_yaml, split, imgsz=640, simpan=None):
     keyakinan di bawah 0,25 tidak ikut dihitung dalam gambar itu.
     """
     with tempfile.TemporaryDirectory() as t:
-        m = model.val(data=str(data_yaml), split=split, imgsz=imgsz, verbose=False,
-                      plots=simpan is not None, project=t, name="val")
+        opsi = dict(data=str(data_yaml), split=split, imgsz=imgsz, verbose=False, project=t)
+        m = model.val(plots=False, **opsi)
         if simpan is not None:
-            _gambar_confusion(m.confusion_matrix.matrix, model.names, Path(simpan))
+            # mAP butuh semua deteksi, sedangkan confusion matrix hanya yang cukup yakin.
+            cm = model.val(plots=True, conf=0.25, **opsi).confusion_matrix.matrix
+            _gambar_confusion(cm, model.names, Path(simpan))
 
     ringkas = dict(zip(UKURAN_NILAI, map(float, m.box.mean_results())))
     per = pd.DataFrame(np.nan, index=NAMA_GOLONGAN, columns=UKURAN_NILAI)

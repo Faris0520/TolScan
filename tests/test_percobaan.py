@@ -110,6 +110,18 @@ def test_evaluasi_simpan_confusion_matrix(kerja, tmp_path):
     assert list(per.index) == NAMA_GOLONGAN and list(per.columns) == list(ringkas)
 
 
+def test_confusion_matrix_hanya_deteksi_di_atas_batas(kerja, tmp_path, monkeypatch):
+    matriks = []
+    monkeypatch.setattr(pc, "_gambar_confusion", lambda m, *_: matriks.append(m.copy()))
+    model = muat_model(kerja.best)
+    pc.evaluasi(model, kerja.yaml, "test", UKURAN, simpan=tmp_path)
+    gambar = str(kerja.akar / "test/images")
+    diharapkan = sum(len(r.boxes) for r in model.predict(gambar, conf=0.25, imgsz=UKURAN,
+                                                         verbose=False))
+    assert matriks[0][:5].sum() == diharapkan
+    assert matriks[0][:, :5].sum() == 20  # semua kendaraan sebenarnya tetap terhitung
+
+
 def test_pilih_param_hanya_val_dan_mengambil_terbaik(kerja, tmp_path, monkeypatch):
     split_varian, split_nilai = [], []
     asli = pc.buat_varian
