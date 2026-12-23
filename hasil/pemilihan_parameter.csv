@@ -1,0 +1,12 @@
+perbaikan,kondisi,parameter,nilai,map50_95
+Gamma,Gelap,g,1.5,0.6306223612054472
+Gamma,Gelap,g,2.2,0.613759969875548
+Gamma,Gelap,g,3.0,0.580961314395469
+CLAHE,Gelap,clip,1.0,0.6274471204107368
+CLAHE,Gelap,clip,2.0,0.6125799128242988
+CLAHE,Gelap,clip,4.0,0.5943645306243295
+Median,Noise,k,3.0,0.6112208371798943
+Median,Noise,k,5.0,0.5583512503082624
+Penajaman,Buram,jumlah,0.5,0.5173082143174925
+Penajaman,Buram,jumlah,1.0,0.5299152032477713
+Penajaman,Buram,jumlah,2.0,0.5425388624341793

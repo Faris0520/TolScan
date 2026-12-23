@@ -1,0 +1,14 @@
+{
+  "Gamma": {
+    "g": 1.5
+  },
+  "CLAHE": {
+    "clip": 1.0
+  },
+  "Median": {
+    "k": 3
+  },
+  "Penajaman": {
+    "jumlah": 2.0
+  }
+}
