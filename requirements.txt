@@ -1,0 +1,9 @@
+ultralytics>=8.4,<9
+gradio>=6,<7
+scikit-image
+pandas
+matplotlib
+pytest
+nbformat
+nbclient
+ipykernel
