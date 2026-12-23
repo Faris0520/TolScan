@@ -23,7 +23,8 @@ class Deteksi:
     kotak: tuple  # (x1, y1, x2, y2) piksel
 
 
-def muat_model(path):
+def muat_model(path, urutan=None):
+    """Muat model golongan tol. `urutan`: nama untuk ID 0-4 yang seharusnya dipakai model."""
     from ultralytics import YOLO
 
     if not Path(path).exists():
@@ -31,12 +32,18 @@ def muat_model(path):
     model = YOLO(str(path))
     if sorted(model.names.values()) != sorted(NAMA_GOLONGAN):
         raise ValueError(f"{path} bukan model golongan tol")
+    if urutan is not None and [model.names[i] for i in range(5)] != list(urutan):
+        raise ValueError("Model ini dilatih dengan URUTAN_ID yang berbeda. "
+                         "Hapus folder keluaran, lalu latih ulang.")
     return model
 
 
 def deteksi(model, img, batas=0.25):
-    """Deteksi pada gambar BGR. Nama golongan diambil dari model."""
-    kotak = model.predict(img, conf=batas, verbose=False)[0].boxes
+    """Deteksi pada gambar BGR. Nama golongan diambil dari model.
+
+    agnostic_nms: satu kendaraan hanya mendapat satu golongan, yaitu yang paling yakin.
+    """
+    kotak = model.predict(img, conf=batas, agnostic_nms=True, verbose=False)[0].boxes
     return [Deteksi(model.names[int(k)], float(y), tuple(round(v) for v in xy))
             for k, y, xy in zip(kotak.cls.tolist(), kotak.conf.tolist(), kotak.xyxy.tolist())]
 

@@ -111,3 +111,28 @@ def test_model_belum_ada(merah, tmp_path, monkeypatch):
 
 def test_app_bisa_dibuat():
     assert isinstance(app.buat_app(), gr.Blocks)
+
+
+@pytest.fixture(scope="module")
+def klien():
+    """Web sungguhan, supaya pemrosesan file oleh Gradio ikut teruji."""
+    from gradio_client import Client
+    halaman = app.buat_app()
+    _, url, _ = halaman.launch(prevent_thread_lock=True, quiet=True)
+    yield Client(url, verbose=False)
+    halaman.close()
+
+
+def test_file_bukan_gambar_lewat_web(klien, tmp_path, monkeypatch):
+    from gradio_client import handle_file
+    monkeypatch.setattr(app, "ambil_model", lambda: ModelTiruan([]))
+    (tmp_path / "a.jpg").write_text("bukan gambar")
+    with pytest.raises(Exception, match="File bukan gambar yang bisa dibaca"):
+        klien.predict(handle_file(str(tmp_path / "a.jpg")), "Tanpa", 0.25, api_name="/proses")
+
+
+def test_foto_lewat_web(klien, merah, monkeypatch):
+    from gradio_client import handle_file
+    monkeypatch.setattr(app, "ambil_model", lambda: ModelTiruan([]))
+    *_, teks = klien.predict(handle_file(str(merah)), "CLAHE", 0.25, api_name="/proses")
+    assert teks.endswith("Total: 0")

@@ -69,6 +69,8 @@ def buat_app():
                     "Unggah foto jalan tol untuk menghitung kendaraan per golongan.")
         with gr.Row():
             unggah = gr.Image(type="filepath", sources=["upload"], label="Unggah foto", height=260)
+            # Berikan file apa adanya ke proses(), supaya file rusak mendapat pesan yang jelas.
+            unggah.preprocess = lambda berkas: berkas.path if berkas else None
             with gr.Column():
                 perbaikan = gr.Radio(PERBAIKAN, value="Tanpa", label="Perbaikan citra")
                 batas = gr.Slider(0.05, 0.95, value=0.25, step=0.05, label="Batas keyakinan")

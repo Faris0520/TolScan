@@ -14,8 +14,8 @@ Sistem menerima foto jalan tol, menandai setiap kendaraan dengan YOLO, menentuka
 
 ## 1. Melatih model di Google Colab
 
-1. **Unduh dataset.** Buka [InaTRC di Mendeley Data](https://data.mendeley.com/datasets/kddgphck3b), klik *Download All*, lalu ubah nama file zip-nya menjadi `dataset.zip`.
-2. **Unduh kode.** Di halaman GitHub repo ini, klik *Code → Download ZIP*, lalu ubah namanya menjadi `kode.zip`.
+1. **Unduh dataset.** Buka [InaTRC di Mendeley Data](https://data.mendeley.com/datasets/kddgphck3b), klik *Download All*, lalu ubah nama file zip-nya menjadi `dataset.zip`. Pengguna Safari: matikan dulu *Settings → General → Open "safe" files after downloading* agar zip tidak otomatis diekstrak.
+2. **Unduh kode.** Di halaman GitHub repo ini, klik *Code → Download ZIP*, lalu ubah namanya menjadi `kode.zip`. Ekstrak juga satu salinan di laptop untuk langkah 4.
 3. **Unggah ke Google Drive.** Buat folder `uas-pcd` di *My Drive* dan masukkan kedua zip:
 
    ```
@@ -23,11 +23,11 @@ Sistem menerima foto jalan tol, menandai setiap kendaraan dengan YOLO, menentuka
    My Drive/uas-pcd/dataset.zip
    ```
 
-4. **Buka notebook.** Di [Google Colab](https://colab.research.google.com), pilih *File → Upload notebook*, lalu unggah `notebooks/uas_pcd.ipynb`.
+4. **Buka notebook.** Di [Google Colab](https://colab.research.google.com), pilih *File → Upload notebook*, lalu unggah `notebooks/uas_pcd.ipynb` dari hasil ekstrak `kode.zip`.
 5. **Aktifkan GPU.** Pilih *Runtime → Change runtime type → T4 GPU*.
 6. **Jalankan sel dari atas.** Berhenti di bagian 3 untuk mencocokkan ID kelas dengan golongan, lalu lanjutkan sampai selesai.
 
-Bila Colab terputus, jalankan ulang dari sel pertama. Pelatihan dilanjutkan dari epoch terakhir, dan yang sudah selesai tidak diulang. Untuk melatih dari nol, hapus folder `uas-pcd/keluaran` di Drive.
+Bila Colab terputus, jalankan ulang dari sel pertama. Pelatihan dilanjutkan dari epoch terakhir, atau dilewati bila sudah selesai. Pengujian di bagian 6 sampai 8 selalu diulang. Untuk melatih dari nol, hapus folder `uas-pcd/keluaran` di Drive.
 
 ## 2. Memasukkan hasil ke repo
 

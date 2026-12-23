@@ -7,6 +7,7 @@ import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import torch
 import yaml
 from ultralytics import YOLO
 
@@ -24,6 +25,13 @@ KISI = {
 }
 
 
+def _pelatihan_selesai(last):
+    """Benar bila last.pt berasal dari pelatihan yang sudah sampai akhir."""
+    isi = torch.load(last, map_location="cpu", weights_only=False)
+    # Ultralytics menulis epoch -1 setelah merapikan bobot akhir.
+    return isi["epoch"] == -1 or isi["epoch"] + 1 >= isi["train_args"]["epochs"]
+
+
 def latih(data_yaml, keluaran, epoch=100, imgsz=640, bobot="yolo11n.pt"):
     """Latih model dan simpan ke keluaran/models/best.pt.
 
@@ -36,9 +44,11 @@ def latih(data_yaml, keluaran, epoch=100, imgsz=640, bobot="yolo11n.pt"):
         return akhir
 
     folder_bobot = keluaran / "runs" / "latih" / "weights"
-    if (folder_bobot / "last.pt").exists():
-        print("Melanjutkan pelatihan yang terputus.")
-        YOLO(str(folder_bobot / "last.pt")).train(resume=True)
+    last = folder_bobot / "last.pt"
+    if last.exists():
+        if not _pelatihan_selesai(last):
+            print("Melanjutkan pelatihan yang terputus.")
+            YOLO(str(last)).train(resume=True)
     else:
         YOLO(bobot).train(data=str(data_yaml), epochs=epoch, imgsz=imgsz, patience=20, seed=0,
                           project=str(keluaran / "runs"), name="latih", exist_ok=True)
@@ -64,7 +74,7 @@ def _gambar_confusion(matriks, nama, folder):
                 ax.text(j, i, f"{jumlah[i, j]}\n{persen[i, j]:.0%}", ha="center", va="center",
                         fontsize=9, color="white" if persen[i, j] > 0.55 else "#191919")
     ax.set_xticks(range(6), NAMA_GOLONGAN + ["Tidak\nterdeteksi"])
-    ax.set_yticks(range(6), NAMA_GOLONGAN + ["Bukan\nkendaraan"])
+    ax.set_yticks(range(6), NAMA_GOLONGAN + ["Tidak cocok\natau dobel"])
     ax.set(xlabel="Prediksi model", ylabel="Sebenarnya", title="Confusion matrix pada data uji")
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0)
@@ -98,10 +108,12 @@ def evaluasi(model, data_yaml, split, imgsz=640, simpan=None):
     return ringkas, per
 
 
-def buat_varian(root, split, kondisi, nama, param, tujuan, urutan=NAMA_GOLONGAN):
+def buat_varian(root, split, kondisi, nama, param, tujuan, urutan=NAMA_GOLONGAN,
+                ukur=True):
     """Tulis salinan split yang sudah dirusak lalu diperbaiki.
 
-    Mengembalikan data.yaml serta rata-rata PSNR dan SSIM terhadap gambar asli.
+    Mengembalikan data.yaml serta rata-rata PSNR dan SSIM terhadap gambar asli
+    (NaN bila `ukur` salah, karena penghitungannya lambat).
     """
     tujuan = Path(tujuan).resolve()
     (tujuan / "images").mkdir(parents=True)
@@ -115,7 +127,7 @@ def buat_varian(root, split, kondisi, nama, param, tujuan, urutan=NAMA_GOLONGAN)
         cv2.imwrite(str(tujuan / "images" / f"{gambar.stem}.png"), hasil)
         if label.exists():
             shutil.copy(label, tujuan / "labels")
-        nilai.append(kualitas(asli, hasil))
+        nilai.append(kualitas(asli, hasil) if ukur else (np.nan, np.nan))
     jalur = tujuan / "data.yaml"
     jalur.write_text(yaml.safe_dump({
         "path": str(tujuan), "train": "images", "val": "images", "test": "images",
@@ -124,13 +136,14 @@ def buat_varian(root, split, kondisi, nama, param, tujuan, urutan=NAMA_GOLONGAN)
     return jalur, float(psnr), float(ssim)
 
 
-def _uji(model, root, split, kondisi, nama, param, kerja, imgsz):
+def _uji(model, root, split, kondisi, nama, param, kerja, imgsz, ukur=True):
     """Buat satu varian, evaluasi, lalu hapus variannya."""
     tujuan = Path(kerja) / f"{kondisi}_{nama}"
     shutil.rmtree(tujuan, ignore_errors=True)
     urutan = [model.names[i] for i in range(len(model.names))]
     try:
-        jalur, psnr, ssim = buat_varian(root, split, kondisi, nama, param, tujuan, urutan=urutan)
+        jalur, psnr, ssim = buat_varian(root, split, kondisi, nama, param, tujuan,
+                                        urutan=urutan, ukur=ukur)
         ringkas, per = evaluasi(model, jalur, split, imgsz)
     finally:
         shutil.rmtree(tujuan, ignore_errors=True)
@@ -143,7 +156,8 @@ def pilih_param(model, root, kerja, imgsz=640):
     for nama, (kondisi, kunci, daftar) in KISI.items():
         for nilai in daftar:
             param = {**PARAM_BAWAAN, nama: {kunci: nilai}}
-            ringkas, *_ = _uji(model, root, "val", kondisi, nama, param, kerja, imgsz)
+            ringkas, *_ = _uji(model, root, "val", kondisi, nama, param, kerja, imgsz,
+                               ukur=False)
             baris.append({"perbaikan": nama, "kondisi": kondisi, "parameter": kunci,
                           "nilai": nilai, "map50_95": ringkas["map50_95"]})
         terbaik = max((b for b in baris if b["perbaikan"] == nama), key=lambda b: b["map50_95"])

@@ -88,3 +88,37 @@ def test_model_bukan_golongan_tol(tmp_path):
     YOLO("yolo11n.yaml").save(tmp_path / "coco.pt")
     with pytest.raises(ValueError):
         muat_model(tmp_path / "coco.pt")
+
+
+def test_urutan_model_berbeda_ditolak(tmp_path):
+    from ultralytics import YOLO
+    model = YOLO("yolo11n.yaml")
+    model.model.names = dict(enumerate(NAMA_GOLONGAN))
+    model.save(tmp_path / "m.pt")
+    muat_model(tmp_path / "m.pt", NAMA_GOLONGAN)
+    with pytest.raises(ValueError, match="URUTAN_ID"):
+        muat_model(tmp_path / "m.pt", NAMA_GOLONGAN[::-1])
+
+
+def iou(a, b):
+    lebar = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    tinggi = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    luas = [(k[2] - k[0]) * (k[3] - k[1]) for k in (a, b)]
+    return lebar * tinggi / max(1, sum(luas) - lebar * tinggi)
+
+
+def test_satu_kendaraan_tidak_dihitung_dua_golongan():
+    """Model yang ragu tidak boleh menghasilkan dua kotak bertumpuk beda golongan."""
+    from ultralytics import YOLO
+    torch.manual_seed(0)
+    model = YOLO("yolo11n.yaml")
+    # Bobot kelas acak yang besar: kotak bertetangga mendapat golongan berbeda-beda.
+    for lapisan in model.model.model[-1].cv3:
+        torch.nn.init.normal_(lapisan[-1].weight, std=20)
+    model.model.names = {i: NAMA_GOLONGAN[i % 5] for i in range(80)}
+    foto = np.random.default_rng(0).integers(0, 255, (320, 320, 3)).astype(np.uint8)
+    hasil = deteksi(model, foto, batas=1e-6)
+    assert len(hasil) > 10
+    dobel = [(a, b) for i, a in enumerate(hasil) for b in hasil[i + 1:]
+             if a.golongan != b.golongan and iou(a.kotak, b.kotak) > 0.9]
+    assert dobel == []

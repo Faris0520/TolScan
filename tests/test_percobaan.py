@@ -1,9 +1,11 @@
 import math
+import shutil
 from types import SimpleNamespace
 
 import cv2
 import numpy as np
 import pytest
+import torch
 import yaml
 
 import src.percobaan as pc
@@ -40,7 +42,7 @@ def test_latih_tidak_mengulang(kerja):
 def test_latih_melanjutkan_yang_terputus(tmp_path, monkeypatch):
     bobot = tmp_path / "runs" / "latih" / "weights"
     bobot.mkdir(parents=True)
-    (bobot / "last.pt").write_bytes(b"last")
+    torch.save({"epoch": 0, "train_args": {"epochs": 3}}, bobot / "last.pt")
     panggilan = []
 
     class YOLOTiruan:
@@ -55,6 +57,23 @@ def test_latih_melanjutkan_yang_terputus(tmp_path, monkeypatch):
     hasil = pc.latih(tmp_path / "data.yaml", tmp_path)
     assert panggilan == [(str(bobot / "last.pt"), {"resume": True})]
     assert hasil.read_bytes() == b"best"
+
+
+@pytest.mark.parametrize("epoch_terakhir", [-1, 2])  # -1 = sudah dirapikan ultralytics
+def test_latih_selesai_tapi_belum_tersalin(kerja, tmp_path, monkeypatch, epoch_terakhir):
+    """Colab terputus tepat setelah pelatihan selesai: cukup salin, jangan melatih lagi."""
+    shutil.copytree(kerja.keluaran / "runs", tmp_path / "runs")
+    last = tmp_path / "runs/latih/weights/last.pt"
+    isi = torch.load(last, map_location="cpu", weights_only=False)
+    isi["epoch"] = epoch_terakhir
+    torch.save(isi, last)
+
+    def dilarang(*_, **__):
+        raise AssertionError("melatih lagi")
+
+    monkeypatch.setattr(pc.YOLO, "train", dilarang)
+    hasil = pc.latih(kerja.yaml, tmp_path, epoch=3, imgsz=UKURAN)
+    assert list(muat_model(hasil).names.values()) == NAMA_GOLONGAN
 
 
 def varian(kerja, tujuan, kondisi, nama):
@@ -144,6 +163,16 @@ def test_pilih_param_hanya_val_dan_mengambil_terbaik(kerja, tmp_path, monkeypatc
                      "Median": {"k": 5}, "Penajaman": {"jumlah": 1.0}}
     assert set(split_varian) == {"val"} and set(split_nilai) == {"val"}
     assert len(tabel) == 11
+
+
+def test_pilih_param_tidak_menghitung_kualitas(kerja, tmp_path, monkeypatch):
+    """PSNR/SSIM lambat dan tidak dipakai untuk memilih parameter."""
+    def dilarang(*_):
+        raise AssertionError("kualitas dihitung")
+
+    monkeypatch.setattr(pc, "kualitas", dilarang)
+    monkeypatch.setattr(pc, "evaluasi", lambda *a, **k: ({"map50_95": 0.5}, None))
+    pc.pilih_param(muat_model(kerja.best), kerja.akar, tmp_path / "k", UKURAN)
 
 
 def test_jalankan(kerja, tmp_path):
