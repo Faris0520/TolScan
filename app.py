@@ -8,6 +8,7 @@ import gradio as gr
 import numpy as np
 import torch
 from PIL import Image, ImageOps
+from spaces.zero import ZeroGPUException
 
 from src.deteksi import deteksi, gambar_kotak, hitung, muat_model
 from src.pcd import PERBAIKAN, muat_param, perbaiki
@@ -30,6 +31,11 @@ def ambil_model():
 @spaces.GPU(duration=20)  # detik; di luar Hugging Face baris ini tidak berpengaruh
 def cari_kendaraan(foto, batas):
     return deteksi(ambil_model(), foto, batas)
+
+
+@lru_cache(maxsize=1)
+def ambil_model_cpu():
+    return muat_model(MODEL).to("cpu")
 
 
 def galat(pesan):
@@ -63,7 +69,11 @@ def proses(path, nama, batas):
         raise galat(str(e))
 
     foto = perbaiki(foto, nama, muat_param(PARAMETER))
-    daftar = cari_kendaraan(foto, batas)
+    try:
+        daftar = cari_kendaraan(foto, batas)
+    except ZeroGPUException as e:  # misalnya jatah GPU pengunjung habis
+        print(f"Pindah ke CPU: {e}", flush=True)
+        daftar = deteksi(ambil_model_cpu(), foto, batas)
     ringkasan = " | ".join(f"{g}: {n}" for g, n in hitung(daftar).items())
     ringkasan += f" | Total: {len(daftar)}"
     if not daftar:

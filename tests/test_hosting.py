@@ -56,3 +56,19 @@ def test_paket_space_memakai_readme_dan_pustaka_untuk_space(tmp_path):
     siapkan(tmp_path / "space")
     assert (tmp_path / "space/README.md").read_text(encoding="utf-8").startswith("---\ntitle:")
     assert "pytest" not in (tmp_path / "space/requirements.txt").read_text()
+
+
+@perlu_model
+@pytest.mark.parametrize("zerogpu", [pytest.param(True, marks=perlu_cuda), False])
+def test_pindah_ke_cpu_saat_jatah_gpu_habis(zerogpu):
+    kode = """
+import app
+from spaces.zero import ZeroGPUQuotaExceeded
+
+def habis(*_):
+    raise ZeroGPUQuotaExceeded("jatah habis")
+
+app.cari_kendaraan = habis
+print(app.proses("contoh/000012.jpg", "Tanpa", 0.25)[2])
+"""
+    assert jalankan(kode, zerogpu=zerogpu).endswith("Total: 12")
