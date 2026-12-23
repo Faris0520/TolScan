@@ -6,13 +6,13 @@ import cv2
 
 from src.data import NAMA_GOLONGAN
 
-# Warna BGR per golongan.
+# Warna BGR per golongan, dipilih agar tetap bisa dibedakan penyandang buta warna.
 WARNA = {
-    "Gol I": (180, 119, 31),
-    "Gol II": (44, 160, 44),
-    "Gol III": (14, 127, 255),
-    "Gol IV": (189, 103, 148),
-    "Gol V": (40, 39, 214),
+    "Gol I": (224, 125, 37),    # biru
+    "Gol II": (48, 114, 244),   # oranye
+    "Gol III": (148, 184, 0),   # hijau toska
+    "Gol IV": (0, 166, 242),    # kuning
+    "Gol V": (172, 127, 238),   # merah muda
 }
 
 
@@ -66,5 +66,5 @@ def gambar_kotak(img, daftar):
         y = max(h + 6, y1)
         cv2.rectangle(hasil, (x, y - h - 6), (x + w + 4, y), warna, -1)
         cv2.putText(hasil, teks, (x + 2, y - 4), cv2.FONT_HERSHEY_SIMPLEX, skala,
-                    (255, 255, 255), tebal, cv2.LINE_AA)
+                    (0, 0, 0), tebal, cv2.LINE_AA)
     return hasil

@@ -71,7 +71,7 @@ def test_gambar_kotak(img):
 @pytest.mark.parametrize("kotak", [(0, 0, 60, 30), (150, 80, 199, 99)])
 def test_label_kotak_di_tepi_tetap_terlihat(img, kotak):
     hasil = gambar_kotak(img, [Deteksi("Gol V", 0.5, kotak)])
-    assert (hasil > 200).all(axis=2).sum() > 50  # tulisan putih nama golongan
+    assert (hasil < 30).all(axis=2).sum() > 50  # tulisan hitam nama golongan
 
 
 def test_warna_berbeda():
