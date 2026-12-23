@@ -205,7 +205,7 @@ Ringkasan: `Gol I: 4 | Gol II: 1 | Gol III: 1 | Gol IV: 0 | Gol V: 0 | Total: 6`
 **Interfaces — Consumes:** semua tugas sebelumnya. **Produces:** folder `KELUARAN` berisi `models/best.pt`, `models/parameter_pcd.json`, `contoh/*.jpg` (5), `hasil/percobaan.csv`, `hasil/per_golongan.csv`, `hasil/*.png`, dan `untuk_repo.zip` yang memuat ketiga folder itu.
 
 Urutan sel, masing-masing dengan penjelasan singkat:
-1. Pengaturan: `ZIP_DATASET`, `KELUARAN` (Google Drive), `EPOCH = 100`, `UKURAN = 640`, `URUTAN_ID = NAMA_GOLONGAN`. Bisa ditimpa variabel lingkungan `UAS_*` untuk pengujian. Bagian khusus Colab hanya jalan di Colab.
+1. Pengaturan: `ZIP_KODE`, `ZIP_DATASET`, `KELUARAN` (Google Drive), `EPOCH = 100`, `UKURAN = 640`, `URUTAN_ID = NAMA_GOLONGAN`. Bisa ditimpa variabel lingkungan `UAS_*` untuk pengujian. Bagian khusus Colab hanya jalan di Colab: memasang Drive dan mengekstrak `ZIP_KODE`. Repo ini privat, jadi kode diambil dari hasil "Download ZIP" GitHub yang diunggah ke Drive, bukan dengan `git clone`. Folder kode dicari lewat letak `src/pcd.py` karena zip GitHub membungkusnya dalam satu folder.
 2. Ekstrak dataset dan tampilkan jumlah kendaraan per golongan (tabel dan grafik).
 3. Contoh gambar per ID kelas, untuk mencocokkan `URUTAN_ID` sebelum melatih.
 4. Contoh perusakan dan perbaikan citra.
@@ -220,10 +220,10 @@ Urutan sel, masing-masing dengan penjelasan singkat:
 - [ ] **Langkah 2:** `python -m pytest tests/test_notebook.py -q` harus gagal.
 - [ ] **Langkah 3:** Buat notebook, tersimpan tanpa keluaran.
 - [ ] **Langkah 4:** Uji harus lulus, lalu periksa semua grafik dengan mata.
-- [ ] **Langkah 5: README:** gambaran, cara unduh dataset lewat browser, langkah Colab, cara memasukkan `untuk_repo.zip`, cara menjalankan web, struktur folder, sumber data, dan keterbatasan (kebocoran kamera, sudut CCTV).
+- [ ] **Langkah 5: README:** gambaran, cara unduh dataset lewat browser, cara mengunggah zip kode dan zip dataset ke Drive, langkah Colab, cara memasukkan `untuk_repo.zip`, cara menjalankan web, struktur folder, sumber data, dan keterbatasan (kebocoran kamera, sudut CCTV).
 - [ ] **Langkah 6:** Ikuti README di klon baru dengan virtualenv baru sampai web terbuka.
 - [ ] **Langkah 7:** `python -m pytest -q` lulus semua. Commit `feat: tambah notebook percobaan dan panduan`.
 
 ## Setelah kode selesai
 
-Dilakukan mahasiswa: unduh InaTRC, jalankan notebook di Colab, lalu masukkan isi `untuk_repo.zip` ke repo. Akurasi golongan baru diketahui setelah langkah ini.
+Dilakukan mahasiswa: unduh InaTRC dan zip kode, unggah keduanya ke Google Drive, jalankan notebook di Colab, lalu masukkan isi `untuk_repo.zip` ke repo. Akurasi golongan baru diketahui setelah langkah ini.
