@@ -2,9 +2,11 @@
 from functools import lru_cache
 from pathlib import Path
 
+import spaces  # untuk GPU Hugging Face; harus diimpor sebelum torch
 import cv2
 import gradio as gr
 import numpy as np
+import torch
 from PIL import Image, ImageOps
 
 from src.deteksi import deteksi, gambar_kotak, hitung, muat_model
@@ -19,7 +21,15 @@ SISI_MAKS = 1280  # foto HP dikecilkan agar filter bekerja pada skala yang wajar
 
 @lru_cache(maxsize=1)
 def ambil_model():
-    return muat_model(MODEL)
+    model = muat_model(MODEL)
+    if torch.cuda.is_available():
+        model.to("cuda")
+    return model
+
+
+@spaces.GPU(duration=20)  # detik; di luar Hugging Face baris ini tidak berpengaruh
+def cari_kendaraan(foto, batas):
+    return deteksi(ambil_model(), foto, batas)
 
 
 def galat(pesan):
@@ -42,7 +52,7 @@ def proses(path, nama, batas):
     if path is None:
         raise galat("Unggah foto dulu.")
     try:
-        model = ambil_model()
+        ambil_model()
     except FileNotFoundError:
         raise galat("Model belum ada. Letakkan best.pt di folder models/.")
     except ValueError as e:
@@ -53,7 +63,7 @@ def proses(path, nama, batas):
         raise galat(str(e))
 
     foto = perbaiki(foto, nama, muat_param(PARAMETER))
-    daftar = deteksi(model, foto, batas)
+    daftar = cari_kendaraan(foto, batas)
     ringkasan = " | ".join(f"{g}: {n}" for g, n in hitung(daftar).items())
     ringkasan += f" | Total: {len(daftar)}"
     if not daftar:
@@ -89,4 +99,6 @@ def buat_app():
 
 
 if __name__ == "__main__":
+    if MODEL.exists():
+        ambil_model()  # dimuat di awal, syarat GPU Hugging Face
     buat_app().launch()
