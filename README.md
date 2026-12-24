@@ -23,7 +23,7 @@ Sistem menerima foto jalan tol, menandai setiap kendaraan dengan YOLO, menentuka
    My Drive/uas-pcd/dataset.zip
    ```
 
-4. **Buka notebook.** Di [Google Colab](https://colab.research.google.com), pilih *File → Upload notebook*, lalu unggah `notebooks/uas_pcd.ipynb` dari hasil ekstrak `kode.zip`.
+4. **Buka notebook.** Di [Google Colab](https://colab.research.google.com/drive/1q5vfmQxtpMrWMOdaaeCYV1xnyevIlEhg?usp=sharing), pilih *File → Upload notebook*, lalu unggah `notebooks/uas_pcd.ipynb` dari hasil ekstrak `kode.zip`.
 5. **Aktifkan GPU.** Pilih *Runtime → Change runtime type → T4 GPU*.
 6. **Jalankan sel dari atas.** Berhenti di bagian 3 untuk mencocokkan ID kelas dengan golongan, lalu lanjutkan sampai selesai.
 
@@ -60,16 +60,6 @@ python app.py
 
 Buka http://127.0.0.1:7860, unggah foto, pilih perbaikan citra, lalu klik *Deteksi*.
 
-## 4. Mengunggah web ke Hugging Face
-
-Jalankan perintah ini, lalu unggah semua isi folder `space/` ke Space lewat *Files → Contribute → Upload files*:
-
-```bash
-python hosting/siapkan.py
-```
-
-Space memakai SDK Gradio dan hardware ZeroGPU. Pustakanya diatur di `hosting/requirements.txt`, terpisah dari `requirements.txt`.
-
 ## Percobaan
 
 Model dilatih satu kali dengan gambar asli. Data uji lalu dirusak dan diperbaiki, sehingga ada 4 kondisi x 5 perbaikan = 20 pengujian.
@@ -102,8 +92,6 @@ Parameter perbaikan dipilih dengan data validasi, bukan data uji. Hasil utamanya
 | `src/percobaan.py` | Pelatihan, evaluasi, dan percobaan |
 | `notebooks/uas_pcd.ipynb` | Alur lengkap untuk Colab |
 | `app.py` | Web |
-| `hosting/` | Berkas untuk Hugging Face Spaces |
-| `tests/` | Uji otomatis: `python -m pytest` |
 
 ## Sumber data
 
