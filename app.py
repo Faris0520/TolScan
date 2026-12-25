@@ -84,8 +84,8 @@ def proses(path, nama, batas):
 
 
 def buat_app():
-    with gr.Blocks(title="Deteksi Golongan Kendaraan Tol") as halaman:
-        gr.Markdown("# Deteksi Golongan Kendaraan Tol\n"
+    with gr.Blocks(title="TolScan: Deteksi Golongan Kendaraan Tol") as halaman:
+        gr.Markdown("# TolScan: Deteksi Golongan Kendaraan Tol\n"
                     "Unggah foto jalan tol untuk menghitung kendaraan per golongan.")
         with gr.Row():
             unggah = gr.Image(type="filepath", sources=["upload"], label="Unggah foto", height=260)
