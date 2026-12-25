@@ -1,4 +1,4 @@
-# Deteksi Golongan Kendaraan Tol
+# TolScan: Deteksi Golongan Kendaraan Tol
 
 Demo: https://parriz-deteksi-golongan-kendaraan.hf.space/
 
