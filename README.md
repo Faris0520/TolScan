@@ -1,5 +1,7 @@
 # Deteksi Golongan Kendaraan Tol
 
+Demo: https://parriz-deteksi-golongan-kendaraan.hf.space/
+
 Project akhir (UAS) mata kuliah Pengolahan Citra Digital.
 
 Sistem menerima foto jalan tol, menandai setiap kendaraan dengan YOLO, menentukan golongan tolnya, lalu menghitung jumlah per golongan. Percobaannya menjawab: **apakah perbaikan citra membantu YOLO saat foto gelap, buram, atau ber-noise?**
